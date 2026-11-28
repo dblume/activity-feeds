@@ -5,6 +5,7 @@
 This is a dependency-free PHP 8.5 application intended for DreamHost shared hosting.
 
 - `index.php` contains request handling, authentication, account settings, and rendered HTML.
+- `accounts.php` holds session-free account helpers (username rules, user directories, event logging, `escape()`) that other entry points can include.
 - `style.css` provides the responsive interface and component styles.
 - `config.php.sample` is the tracked configuration template; copy it to the ignored `config.php` for local use.
 - `.htaccess` protects configuration, logs, password hashes, and other sensitive files.
@@ -26,6 +27,7 @@ Open `http://127.0.0.1:8080/index.php`. Before submitting changes, lint PHP file
 
 ```sh
 php -l index.php
+php -l accounts.php
 php -l config.php.sample
 ```
 

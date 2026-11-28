@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/accounts.php';
 
 if (PHP_VERSION_ID < 80500) {
     http_response_code(500);
@@ -46,9 +47,6 @@ const ALTCHA_MAX_COUNTER = 1500;
 // Valid cost-12 bcrypt hash used to make unknown-user logins take comparable time.
 const DUMMY_PASSWORD_HASH = '$2y$12$4Umg0rCJwMswRw/l.SwHvuQV01coP0eWmGzd61QH2RvAOMANUBGC.';
 const USER_ACCESS_FILE = "<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nOrder allow,deny\nDeny from all\n</IfModule>\n";
-const RESERVED_USERNAMES = [
-    'logs', 'index.php', 'config.php', 'style.css', 'readme.md',
-];
 
 function redirect(string $view = ''): void
 {
@@ -73,11 +71,6 @@ function logoutAndRedirect(): void
     }
     session_destroy();
     redirect();
-}
-
-function escape(string $value): string
-{
-    return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
 function csrfToken(): string
@@ -240,29 +233,6 @@ function validAltchaPayload(mixed $encodedPayload): bool
         && hash_equals($parameters['keySignature'], altchaHmac('key-signature', $derivedKey));
 }
 
-function usernameError(string $username): ?string
-{
-    if (!preg_match('/\A[a-zA-Z][a-zA-Z0-9_-]{2,31}\z/', $username)) {
-        return 'Use 3–32 characters: start with a letter, then use letters, numbers, hyphens, or underscores.';
-    }
-
-    if (in_array(strtolower($username), RESERVED_USERNAMES, true)) {
-        return 'That username is reserved.';
-    }
-
-    return null;
-}
-
-function userDirectory(string $username): string
-{
-    // usernameError() prevents slashes, dots, and traversal sequences.
-    return USER_ROOT . DIRECTORY_SEPARATOR . strtolower($username);
-}
-
-function ensureLogDirectory(): bool
-{
-    return is_dir(LOG_DIR) || @mkdir(LOG_DIR, 0750, true) || is_dir(LOG_DIR);
-}
 
 function maxFailedLoginAttempts(): int
 {
@@ -494,21 +464,6 @@ function deletedAccountExists(string $username): bool
     return $requestedAt !== null;
 }
 
-function recordEvent(string $event, string $username): void
-{
-    if (!ensureLogDirectory()) {
-        return;
-    }
-
-    $entry = sprintf(
-        "%s\t%s\t%s\t%s\n",
-        gmdate('c'),
-        preg_replace('/[^a-z_]/', '', $event),
-        strtolower($username),
-        $_SERVER['REMOTE_ADDR'] ?? 'unknown'
-    );
-    @file_put_contents(LOG_DIR . '/auth.log', $entry, FILE_APPEND | LOCK_EX);
-}
 
 function flash(string $type, string $message): void
 {
@@ -848,9 +803,13 @@ $title = match ($view) {
                 </section>
             <?php else: ?>
                 <header class="form-header">
-                    <p class="eyebrow"><?= $view === 'signup' ? 'Get started' : 'Member access' ?></p>
+                    <?php if ($view === 'signup'): ?>
+                        <p class="eyebrow">Get started</p>
+                    <?php endif; ?>
                     <h2><?= $view === 'signup' ? 'Create your account' : 'Sign in to continue' ?></h2>
-                    <p><?= $view === 'signup' ? 'Choose a username and a strong password.' : 'Enter the details you used when you signed up.' ?></p>
+                    <?php if ($view === 'signup'): ?>
+                        <p>Choose a username and a strong password.</p>
+                    <?php endif; ?>
                 </header>
 
                 <?php if (is_array($flash)): ?>
@@ -867,7 +826,7 @@ $title = match ($view) {
                     <div class="field">
                         <label for="username">Username</label>
                         <input id="username" name="username" type="text" value="<?= escape($oldUsername) ?>"
-                               autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="32" required
+                               autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="32" required autofocus
                                aria-describedby="username-help<?= isset($fieldErrors['username']) ? ' username-error' : '' ?>"
                                <?= isset($fieldErrors['username']) ? 'aria-invalid="true"' : '' ?>>
                         <small id="username-help"><?= $view === 'signup' ? '3–32 characters; letters, numbers, – and _' : 'Your account username' ?></small>

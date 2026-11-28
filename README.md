@@ -63,17 +63,29 @@ If the application grows, move the shared authentication functions into an inclu
 - This starter does not include password reset, email verification, rate limiting across multiple servers, or administrator tools.
 - For a public-facing or higher-risk app, add server-level rate limiting and consider storing account data outside the document root or in a database.
 
-## Deployment Tips for Admin
+## Testing and Deployment Tips for Admin
+
+Test in the dev sandbox even without Apache with:
+
+```
+php -S localhost:8000
+```
 
 Only the human with admin permission may do this.
 
 ```
-git ls-files | entr -c sh -c 'rsync -avz --exclude=".git/" ./ $USER@$SERVER:$REMOTE_DIR/'
+git ls-files | entr -c sh -c 'rsync -avz --exclude=".git/" \
+                                         --exclude="david/" \
+                                         --exclude="logs/" ./ $USER@$SERVER:/var/www/html/'
 ```
 
 Experimental:
 
 ```
-(shopt -s dotglob nullglob; ls -1d logs/* *.py *.php *.css *.md .htaccess) | entr sh -c \
-    rsync -avz --include="/*.py" --include="/*.php" --include="/logs/***" --exclude="*" ./ $USER@$SERVER:$REMOTE_DIR/'
+(shopt -s dotglob nullglob; ls -1d logs/* *.php *.css *.md .htaccess) | entr sh -c \
+    'rsync -avz --include="/*.php" \
+                --include=".htaccess" \
+                --include="/*.css" \
+                --include="/logs/***" \
+                --exclude="*" ./ $USER@$SERVER:/var/www/html/'
 ```

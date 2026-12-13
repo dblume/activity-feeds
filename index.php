@@ -284,10 +284,28 @@ function loginAttemptFile(string $username): string
     return LOG_DIR . '/login-attempts/' . $key . '.json';
 }
 
+/** Attempt state written before the account's password file existed belongs to a previous account. */
+function loginAttemptStateIsStale(string $username, string $attemptPath): bool
+{
+    if (usernameError($username) !== null) {
+        return false;
+    }
+
+    clearstatcache();
+    $passwordModified = @filemtime(userDirectory($username) . '/' . PASSWORD_FILE);
+    $attemptModified = @filemtime($attemptPath);
+
+    return $passwordModified !== false && $attemptModified !== false && $attemptModified < $passwordModified;
+}
+
 /** @return array{count: int, locked_until: int} */
 function readLoginAttemptState(string $username): array
 {
     $path = loginAttemptFile($username);
+    if (loginAttemptStateIsStale($username, $path)) {
+        return ['count' => 0, 'locked_until' => 0];
+    }
+
     $handle = @fopen($path, 'r');
     if ($handle === false) {
         return ['count' => 0, 'locked_until' => 0];
@@ -332,6 +350,10 @@ function recordFailedLogin(string $username): bool
     }
 
     $path = loginAttemptFile($username);
+    if (loginAttemptStateIsStale($username, $path)) {
+        @unlink($path);
+    }
+
     $handle = @fopen($path, 'c+');
     if ($handle === false || !flock($handle, LOCK_EX)) {
         if (is_resource($handle)) {
@@ -690,7 +712,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (deletedAccountExists($oldUsername)) {
                 $fieldErrors['form'] = 'Login failed. This account has been deleted.';
                 recordEvent('deleted_account_login_failure', $oldUsername);
-            } elseif (loginIsLocked($oldUsername)) {
+            } elseif (usernameError($oldUsername) === null
+                && is_file(userDirectory($oldUsername) . '/' . PASSWORD_FILE)
+                && loginIsLocked($oldUsername)
+            ) {
+                // Lockouts only apply to accounts that exist; stale state for removed accounts is ignored.
                 $fieldErrors['form'] = 'Too many failed login attempts. You have been temporarily locked out. Try again after one hour.';
                 recordEvent('login_blocked', usernameError($oldUsername) === null ? $oldUsername : 'invalid');
             } else {
@@ -724,7 +750,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     redirect();
                 }
 
-                $lockedOut = recordFailedLogin($oldUsername);
+                $lockedOut = is_string($hash) && recordFailedLogin($oldUsername);
                 // Generic errors avoid revealing whether an account exists.
                 $fieldErrors['form'] = $lockedOut
                     ? 'Too many failed login attempts. You have been temporarily locked out. Try again after one hour.'

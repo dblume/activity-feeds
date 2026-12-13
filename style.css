@@ -223,7 +223,7 @@ a.button { text-decoration: none; }
 }
 .item-row { align-items: flex-start; }
 .feed-summary, .item-summary { display: grid; gap: .3rem; min-width: 0; }
-.feed-title { color: var(--ink); font-weight: 750; overflow-wrap: anywhere; text-underline-offset: .2em; }
+.feed-title { color: var(--ink); font-weight: 750; overflow-wrap: anywhere; }
 .item-title { overflow-wrap: anywhere; }
 .item-summary a { color: var(--green); font-weight: 700; }
 .item-excerpt { margin: .2rem 0 0; color: var(--muted); font-size: .86rem; line-height: 1.5; overflow-wrap: anywhere; }

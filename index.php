@@ -827,7 +827,6 @@ $wideCard = in_array($view, ['home', 'feed', 'item-edit'], true);
     </a>
     <?php if (isset($_SESSION['username'])): ?>
         <div class="header-actions">
-            <a class="header-link" href="index.php">Feeds</a>
             <details class="profile-menu">
                 <summary>
                     <span class="profile-avatar" aria-hidden="true"><?= escape(strtoupper(substr((string) $_SESSION['username'], 0, 1))) ?></span>

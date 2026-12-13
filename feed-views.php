@@ -90,7 +90,7 @@ $itemHelp = 'Optional. Basic formatting allowed: b, strong, i, em, p, br, ul, ol
             <?php foreach ($feeds as $listedFeed): ?>
                 <li class="feed-row">
                     <div class="feed-summary">
-                        <a class="feed-title" href="<?= escape(feedPageUrl('feed', $listedFeed['slug'])) ?>"><?= escape($listedFeed['title']) ?></a>
+                        <span class="feed-title"><?= escape($listedFeed['title']) ?></span>
                         <small>
                             <code><a href="<?= escape(rawurlencode((string) $_SESSION['username']) . '/' . rawurlencode($listedFeed['slug']) . '.xml') ?>"><?= escape('/' . $_SESSION['username'] . '/' . $listedFeed['slug'] . '.xml') ?></a></code> ·
                             <?= $listedFeed['itemCount'] ?> <?= $listedFeed['itemCount'] === 1 ? 'item' : 'items' ?>
@@ -98,8 +98,7 @@ $itemHelp = 'Optional. Basic formatting allowed: b, strong, i, em, p, br, ul, ol
                         </small>
                     </div>
                     <div class="row-actions">
-                        <a class="button button-small" href="<?= escape(feedPageUrl('feed', $listedFeed['slug'])) ?>#add-item">Add item</a>
-                        <a class="button button-small button-secondary" href="<?= escape(feedPageUrl('feed', $listedFeed['slug'])) ?>">Open</a>
+                        <a class="button button-small" href="<?= escape(feedPageUrl('feed', $listedFeed['slug'])) ?>">Add item</a>
                         <a class="button button-small button-secondary" href="<?= escape(feedPageUrl('feed-edit', $listedFeed['slug'])) ?>">Settings</a>
                     </div>
                 </li>

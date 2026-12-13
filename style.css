@@ -227,6 +227,7 @@ a.button { text-decoration: none; }
 .item-title { overflow-wrap: anywhere; }
 .item-summary a { color: var(--green); font-weight: 700; }
 .item-excerpt { margin: .2rem 0 0; color: var(--muted); font-size: .86rem; line-height: 1.5; overflow-wrap: anywhere; }
+.icon { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
 .row-actions { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: flex-end; }
 .row-actions form { margin: 0; }
 

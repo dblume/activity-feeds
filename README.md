@@ -12,26 +12,35 @@ Dave Winer and Aaron Swartz were right. We need something like RSS to share our
 activity feeds. When LibraryThing and Goodreads removed user activity feeds for
 the books we're reading, I had to create a new tool to replace their feeds.
 
-## The "release/activity-feeds" branch
-
-The "release/activity-feeds" branch has the full app. It was built upon
-the main branch.
-
-## The "main" branch
-
-This is a starting point for new sites that require user login.
-
-See also the tag "start-here".
-
-It provides signup, login, logout, per-user data directories, CSRF protection,
-secure password hashing, ALTCHA proof-of-work verification for signup, a
-restrictive Content Security Policy, and a responsive CSS Grid interface.
-
 ## Requirements
 
 - PHP 8.5.x
 - Apache with `.htaccess` support (standard on DreamHost shared hosting)
 - HTTPS enabled for the deployed domain
+
+## Navigation after logging in
+
+The most common user flows are presented here. After a feed is created, the
+most common action will be to occasionally add items to the feed. (Some
+actions like logging in and deleting feeds are not shown, but are implemented.)
+
+```mermaid
+flowchart TD 
+    home["Your Feeds"]
+    new["New Feed"]
+    items["Update Items"]
+    item["Edit Item"]
+    fset["Feed Settings"]
+
+    home -->|New feed| new
+    home -->|Update items| items
+    home -->|gear| fset
+
+    new -->|Create feed| items
+    items -->|gear| fset
+    items -->|Edit| item
+    item -->|Save / Cancel| items
+```
 
 ## Screens
 
@@ -110,6 +119,11 @@ curl -X POST https://example.com/api.php \
 Responses are JSON:
 `201` with the new item's `id`, `401` for any bad key, `422` with per-field errors,
 `405`/`413`/`415` for bad requests.
+
+## The "release/activity-feeds" branch
+
+The "release/activity-feeds" branch has the full app. It was built upon
+the main branch.
 
 ## Deployment and Testing Tips
 

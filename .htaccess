@@ -1,5 +1,8 @@
 Options -Indexes
 DirectoryIndex index.php
+<IfModule mod_mime.c>
+    AddCharset UTF-8 .xml
+</IfModule>
 
 # Block direct access to configuration, logs, password hashes, and other dotfiles.
 <IfModule mod_authz_core.c>

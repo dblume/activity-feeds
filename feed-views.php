@@ -224,7 +224,9 @@ $itemHelp = 'Optional. Basic formatting allowed: b, strong, i, em, p, br, ul, ol
                 <p class="lede"><?= escape($feed['description']) ?></p>
             <?php endif; ?>
         </div>
-        <a class="button button-small button-secondary" href="<?= escape(feedPageUrl('feed-edit', $feed['slug'])) ?>">Feed settings</a>
+        <a class="button button-small button-secondary" href="<?= escape(feedPageUrl('feed-edit', $feed['slug'])) ?>" aria-label="Feed settings" title="Feed settings">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.3 10.2L22.4 10.7L22.4 13.3L19.3 13.8L18.4 15.9L20.3 18.4L18.4 20.3L15.9 18.4L13.8 19.3L13.3 22.4L10.7 22.4L10.2 19.3L8.1 18.4L5.6 20.3L3.7 18.4L5.6 15.9L4.7 13.8L1.6 13.3L1.6 10.7L4.7 10.2L5.6 8.1L3.7 5.6L5.6 3.7L8.1 5.6L10.2 4.7L10.7 1.6L13.3 1.6L13.8 4.7L15.9 5.6L18.4 3.7L20.3 5.6L18.4 8.1Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </a>
     </header>
 
     <section class="item-form" id="add-item" aria-labelledby="add-item-heading">

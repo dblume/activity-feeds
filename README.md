@@ -35,6 +35,14 @@ restrictive Content Security Policy, and a responsive CSS Grid interface.
 
 ## Screens
 
+### The "Your Feeds" Screen
+
+After logging in, the first screen you see is typically the "Your Feeds" screen
+where you'd most likely want to click on "Update Items" for a feed to add an
+item to the feed.
+
+![activity\_feed\_feeds\_screen.png](https://dblume.github.io/images/activity_feed_feeds_screen.png)
+
 ### The "Add Item" Screen
 
 The most important screen is the add item screen, this is the one users will be
